@@ -1,0 +1,43 @@
+# Build output
+bin/
+obj/
+dist/
+.vs/
+TestResults/
+*.user
+*.suo
+*.pdb
+*.cache
+
+# OpenCode / AI tooling files (not part of the project)
+.opencode/
+opencode.json
+opencode.jsonc
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.gemini/
+.codex/
+.cursor/
+.copilot/
+.ai/
+.github/copilot-instructions.md
+*.ai
+
+# Local development / test artifacts
+build/AudioProbe/
+build/AudioDefault/
+build/DeviceList/
+build/PackTest/
+build/ProcessProbe/
+build/TonePlayer/
+build/screenshot.ps1
+build/capture.ps1
+build/replace_card.py
+build/seed_library.py
+assets/music/
+assets/*.wav
+assets/*.png
+*.log
+logs/

@@ -1,0 +1,971 @@
+﻿<Window x:Class="MicBoard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:MicBoard.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="MicBoard · 开黑音效盒"
+        Width="1320" Height="860" MinWidth="1080" MinHeight="700"
+        WindowStyle="None" ResizeMode="CanResize"
+        Background="{StaticResource BgRootBrush}"
+        AllowsTransparency="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        FontFamily="{StaticResource AppFont}">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="ColorDotButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Ring" Width="20" Height="20" CornerRadius="10" BorderThickness="1" BorderBrush="{StaticResource BorderStrongBrush}" Background="Transparent" />
+                            <Border Width="12" Height="12" CornerRadius="6" Background="{Binding ColorHex, Converter={StaticResource HexToBrush}}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="SoundCardTemplate">
+            <Border Width="228" Height="184" Margin="0,0,12,12" CornerRadius="16" SnapsToDevicePixels="True"
+                    MouseLeftButtonDown="SoundCard_MouseLeftButtonDown" ToolTip="双击编辑音频">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.38" Color="Black" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                <Setter Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="22" ShadowDepth="0" Direction="270" Opacity="0.42" Color="#22C55E" />
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <Border.ContextMenu>
+                    <ContextMenu Style="{StaticResource CardContextMenuStyle}">
+                        <ContextMenu.Resources>
+                            <Style TargetType="MenuItem" BasedOn="{StaticResource CardMenuItemStyle}" />
+                            <Style TargetType="Separator" BasedOn="{StaticResource CardMenuSeparatorStyle}" />
+                        </ContextMenu.Resources>
+                        <MenuItem Header="播放 / 停止" Command="{Binding PlayCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource BlueBrightBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="试听（只在本机）" Command="{Binding PreviewCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource GreenBrightBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="重命名卡片…" Command="{Binding RenameCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE8AC;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="编辑音频（裁剪 / 变调）…" Command="{Binding EditCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="绑定快捷键…" Command="{Binding BindHotkeyCommand}" InputGestureText="{Binding HotkeyDisplay}">
+                            <MenuItem.Icon><TextBlock Text="&#xE765;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource BlueBrightBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="清除快捷键" Command="{Binding ClearHotkeyCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource TextMutedBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="卡片颜色…" Command="{Binding ChooseColorCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE790;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource BlueBrightBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="收藏 / 取消收藏" Command="{Binding ToggleFavoriteCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE735;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource RedBrightBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="删除音效" Command="{Binding DeleteCommand}" Tag="danger" Foreground="{StaticResource RedBrightBrush}">
+                            <MenuItem.Icon><TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource RedBrightBrush}" /></MenuItem.Icon>
+                        </MenuItem>
+                    </ContextMenu>
+                </Border.ContextMenu>
+
+                <Grid>
+                    <Border Background="{StaticResource CardGradientBrush}" CornerRadius="16" />
+                    <Border Background="{Binding ColorHex, Converter={StaticResource HexToBrush}}" Opacity="0.08" CornerRadius="16" IsHitTestVisible="False" />
+                    <Border BorderBrush="{Binding ColorHex, Converter={StaticResource HexToBrush}}" BorderThickness="1" Opacity="0.52" CornerRadius="16" IsHitTestVisible="False" />
+                    <Border Height="3" Background="{Binding ColorHex, Converter={StaticResource HexToBrush}}" CornerRadius="16,16,0,0" VerticalAlignment="Top" IsHitTestVisible="False" />
+
+                    <Grid Margin="14,13,14,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Style="{StaticResource CardPlayButtonStyle}"
+                                    Background="{Binding ColorHex, Converter={StaticResource HexToBrush}}"
+                                    Foreground="{Binding ColorHex, Converter={StaticResource ContrastBrush}}"
+                                    Content="{Binding PlayGlyph}" ToolTip="{Binding PlayTooltip}" Command="{Binding PlayCommand}" />
+                            <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Border Background="{StaticResource WhiteWashBrush}" CornerRadius="4" Padding="5,1">
+                                        <TextBlock Text="{Binding Category}" Style="{StaticResource MutedTextStyle}" FontSize="9.5" />
+                                    </Border>
+                                    <TextBlock Text="{Binding DurationDisplay}" Style="{StaticResource MutedTextStyle}" FontSize="9.5" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="  ·  已编辑" FontSize="9.5" Foreground="{StaticResource BlueBrightBrush}" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedTextStyle}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsEdited}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Grid.Column="2" Width="26" Height="26" FontSize="12"
+                                    Content="{Binding FavoriteGlyph}" ToolTip="收藏" Command="{Binding ToggleFavoriteCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                        <Setter Property="Width" Value="26" />
+                                        <Setter Property="Height" Value="26" />
+                                        <Setter Property="FontSize" Value="12" />
+                                        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource RedBrightBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Grid>
+
+                        <Viewbox Grid.Row="1" Height="19" Margin="1,5,1,3" HorizontalAlignment="Stretch" IsHitTestVisible="False">
+                            <Viewbox.Style>
+                                <Style TargetType="Viewbox">
+                                    <Setter Property="Opacity" Value="0.30" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True"><Setter Property="Opacity" Value="0.70" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Viewbox.Style>
+                            <Path Stretch="Fill" Stroke="{Binding ColorHex, Converter={StaticResource HexToBrush}}" StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M0,10 L8,6 L16,15 L24,9 L32,18 L40,4 L48,13 L56,7 L64,17 L72,5 L80,12 L88,8 L96,16 L104,6 L112,14 L120,9 L128,18 L136,4 L144,13 L152,7 L160,17 L168,5 L176,12 L184,8 L192,16 L200,6 L208,12 L216,7 L224,11" />
+                        </Viewbox>
+
+                        <Grid Grid.Row="2" VerticalAlignment="Bottom">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" HorizontalAlignment="Left" Command="{Binding BindHotkeyCommand}" ToolTip="点击绑定 / 修改快捷键">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource HotkeyButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasHotkey}" Value="False">
+                                                <Setter Property="Background" Value="{StaticResource WhiteWashBrush}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasHotkeyError}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource RedWashBrush}" />
+                                                <Setter Property="BorderBrush" Value="#66EF4444" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE765;" FontFamily="{StaticResource IconFont}" FontSize="9" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="{StaticResource BlueBrightBrush}" />
+                                    <TextBlock Text="{Binding HotkeyDisplay}" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Style="{StaticResource ColorDotButtonStyle}" Command="{Binding ChooseColorCommand}" ToolTip="卡片颜色" Margin="0,0,4,0" />
+                                <ToggleButton Style="{StaticResource LoopToggleStyle}" IsChecked="{Binding IsLooping, Mode=TwoWay}" Content="&#xE8EE;" ToolTip="循环播放" />
+                                <Button Width="22" Height="22" FontSize="10" Content="&#xE70F;" ToolTip="编辑音频（裁剪 / 变调）" Command="{Binding EditCommand}" Margin="2,0,0,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                            <Setter Property="Width" Value="22" />
+                                            <Setter Property="Height" Value="22" />
+                                            <Setter Property="FontSize" Value="10" />
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Width="22" Height="22" FontSize="12" Content="&#xE712;" ToolTip="更多操作" Margin="2,0,0,0" Click="SoundCardMenu_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                            <Setter Property="Width" Value="22" />
+                                            <Setter Property="Height" Value="22" />
+                                            <Setter Property="FontSize" Value="12" />
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="3" Margin="0,7,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="30" />
+                            </Grid.ColumnDefinitions>
+                            <Slider Grid.Column="0" Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1.2" Value="{Binding Volume, Mode=TwoWay}"
+                                    Foreground="{Binding ColorHex, Converter={StaticResource HexToBrush}}" ToolTip="音效音量" />
+                            <TextBlock Grid.Column="1" Text="{Binding Volume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" FontSize="9.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BgmTrackTemplate">
+            <Grid Margin="0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="30" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="36" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding DurationDisplay}" Style="{StaticResource MutedTextStyle}" FontSize="10" Margin="0,2,0,0" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="正在播放" FontSize="10" Foreground="{StaticResource GreenBrightBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Button Grid.Column="3" Style="{StaticResource IconButtonStyle}" Width="26" Height="26" FontSize="11" Content="&#xE74D;" ToolTip="从列表移除" Command="{Binding RemoveCommand}" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="96" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= 标题栏 ================= -->
+        <Border Grid.Row="0" Background="{StaticResource TitleBarGradientBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid>
+                <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                    <Image Source="Assets/MicBoard.ico" Width="25" Height="25" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="MICBOARD" FontFamily="{StaticResource DisplayFont}" FontSize="14" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}" />
+                    <Border Width="1" Height="14" Background="{StaticResource BorderStrongBrush}" Margin="14,0" />
+                    <TextBlock Text="开黑音效盒" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource TagBorderStyle}" BorderBrush="#4D3B82F6" Background="{StaticResource BlueWashBrush}" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="BETA" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource BlueBrightBrush}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border Style="{StaticResource PillStyle}" Margin="0,0,12,0" Padding="9,4">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="6" Height="6" CornerRadius="3" Background="{Binding CableBadgeBrush}" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding CablePillText}" FontSize="9.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" ToolTip="{Binding CableStatusText}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="v1.0" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Style="{StaticResource WindowButtonStyle}" Content="&#xE921;" ToolTip="最小化" Click="Minimize_Click" />
+                    <Button Style="{StaticResource WindowButtonStyle}" Content="&#xE922;" ToolTip="最大化 / 还原" Click="Maximize_Click" />
+                    <Button Style="{StaticResource CloseWindowButtonStyle}" Content="&#xE8BB;" ToolTip="关闭到托盘" Click="Close_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= 主体 ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="232" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 侧栏 -->
+            <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="工作台" Style="{StaticResource MutedTextStyle}" FontWeight="SemiBold" Margin="22,20,20,7" />
+
+                    <StackPanel Grid.Row="1">
+                        <ToggleButton Style="{StaticResource NavToggleStyle}" IsChecked="{Binding IsSoundsView, Mode=OneWay}" Command="{Binding SectionCommand}" CommandParameter="sounds">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="28" VerticalAlignment="Center" />
+                                <TextBlock Text="音效板" VerticalAlignment="Center" />
+                                <Border Background="{StaticResource BlueBrush}" CornerRadius="10" Padding="7,2" Margin="10,0,0,0" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding AllSounds.Count}" FontSize="9.5" FontWeight="Bold" Foreground="White" />
+                                </Border>
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Style="{StaticResource NavToggleStyle}" IsChecked="{Binding IsBgmView, Mode=OneWay}" Command="{Binding SectionCommand}" CommandParameter="bgm">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="28" VerticalAlignment="Center" Foreground="{StaticResource BlueBrightBrush}" />
+                                <TextBlock Text="BGM 音乐库" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Style="{StaticResource NavToggleStyle}" IsChecked="{Binding IsSystemView, Mode=OneWay}" Command="{Binding SectionCommand}" CommandParameter="system">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE720;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="28" VerticalAlignment="Center" Foreground="{StaticResource GreenBrightBrush}" />
+                                <TextBlock Text="系统声音" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Margin="0,18,0,0">
+                        <Grid Margin="22,0,18,4">
+                            <TextBlock Text="分类" Style="{StaticResource MutedTextStyle}" FontWeight="SemiBold" />
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right" ToolTip="在导入时自动归入当前分类" />
+                        </Grid>
+                        <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                                 Style="{StaticResource SidebarListBoxStyle}" ItemContainerStyle="{StaticResource SidebarListBoxItemStyle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="5" Height="5" Margin="0,0,9,0" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{StaticResource BlueBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding}" Value="收藏"><Setter Property="Fill" Value="{StaticResource RedBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding}" Value="游戏"><Setter Property="Fill" Value="{StaticResource GreenBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding}" Value="音乐"><Setter Property="Fill" Value="{StaticResource RedBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding}" Value="其他"><Setter Property="Fill" Value="{StaticResource TextMutedBrush}" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding}" FontSize="12" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Margin="14,18,14,0" Padding="12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource GreenBrightBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="音频链路" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" Margin="7,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="麦克风 + 音效 + BGM" Style="{StaticResource MutedTextStyle}" Margin="0,7,0,0" />
+                                <TextBlock Text="↓" Style="{StaticResource MutedTextStyle}" Margin="1,1,0,1" />
+                                <TextBlock Text="CABLE Input → 游戏麦克风" Style="{StaticResource MutedTextStyle}" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,9,0,0" />
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="延迟" Style="{StaticResource MutedTextStyle}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding LatencyText}" Style="{StaticResource MutedTextStyle}" Foreground="{StaticResource GreenBrightBrush}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Margin="12,0,12,14">
+                        <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="2,0,2,10"
+                                Visibility="{Binding IsCableReady, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{StaticResource RedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="虚拟麦克风未就绪" FontSize="11" FontWeight="SemiBold" Margin="7,0,0,0" Foreground="{StaticResource RedBrightBrush}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding CableStatusText}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,5,0,8" />
+                                <Button Content="打开安装向导" Style="{StaticResource DangerButtonStyle}" Padding="8,6" FontSize="11" Command="{Binding OpenSetupCommand}" />
+                            </StackPanel>
+                        </Border>
+                        <Button Style="{StaticResource GhostButtonStyle}" HorizontalContentAlignment="Left" Padding="12,9" Command="{Binding OpenSettingsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="设置" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButtonStyle}" HorizontalContentAlignment="Left" Padding="12,9" Command="{Binding OpenSetupCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE897;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="首次安装向导" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="MicBoard 1.0  ·  made for laughs" Style="{StaticResource MutedTextStyle}" FontSize="9" Margin="4,9,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 内容区 -->
+            <Grid Grid.Column="1" Margin="26,20,26,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 页头 -->
+                <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="音效板" Style="{StaticResource TitleTextStyle}" FontSize="26" Visibility="{Binding IsSoundsView, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="BGM 音乐库" Style="{StaticResource TitleTextStyle}" FontSize="26" Visibility="{Binding IsBgmView, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="系统声音" Style="{StaticResource TitleTextStyle}" FontSize="26" Visibility="{Binding IsSystemView, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="{Binding SoundCountText}" Style="{StaticResource SecondaryTextStyle}" Margin="0,5,0,0" Visibility="{Binding IsSoundsView, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="把音乐串流进麦克风，和队友一起听" Style="{StaticResource SecondaryTextStyle}" Margin="0,5,0,0" Visibility="{Binding IsBgmView, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="把浏览器、播放器的声音送进麦克风，不包含游戏声音" Style="{StaticResource SecondaryTextStyle}" Margin="0,5,0,0" Visibility="{Binding IsSystemView, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Border Padding="10,6" CornerRadius="18" Background="{StaticResource GreenWashBrush}" BorderBrush="#3322C55E" BorderThickness="1" Margin="0,0,10,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMicMuted}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource RedWashBrush}" />
+                                            <Setter Property="BorderBrush" Value="#33EF4444" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Button Command="{Binding ToggleMicCommand}" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="6" Height="6" Fill="{StaticResource GreenBrush}" Margin="0,0,7,0" VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource GreenBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMicMuted}" Value="True"><Setter Property="Fill" Value="{StaticResource RedBrush}" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding MicMuteText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource GreenBrightBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource GreenBrightBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMicMuted}" Value="True"><Setter Property="Foreground" Value="{StaticResource RedBrightBrush}" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Button>
+                        </Border>
+
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="MIC" Style="{StaticResource MutedTextStyle}" FontSize="8.5" Margin="1,0,0,3" />
+                            <controls:LevelMeter Value="{Binding MicPeak}" Width="58" Height="5" Accent="{StaticResource GreenBrush}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="OUT" Style="{StaticResource MutedTextStyle}" FontSize="8.5" Margin="1,0,0,3" />
+                            <controls:LevelMeter Value="{Binding OutputPeak}" Width="58" Height="5" Accent="{StaticResource BlueBrush}" />
+                        </StackPanel>
+
+                        <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <Slider Style="{StaticResource SliderStyle}" Width="94" Minimum="0" Maximum="1" Value="{Binding MasterVolume, Mode=TwoWay}" VerticalAlignment="Center" ToolTip="总音量" />
+                        <TextBlock Text="{Binding MasterVolume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" Width="34" Margin="6,0,8,0" VerticalAlignment="Center" />
+
+                        <Button Content="&#xE720;" ToolTip="麦克风静音 / 开麦" Command="{Binding ToggleMicCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                    <Setter Property="Foreground" Value="{StaticResource GreenBrightBrush}" />
+                                    <Setter Property="Background" Value="{StaticResource GreenWashBrush}" />
+                                    <Setter Property="BorderBrush" Value="#3322C55E" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMicMuted}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource RedBrightBrush}" />
+                                            <Setter Property="Background" Value="{StaticResource RedWashBrush}" />
+                                            <Setter Property="BorderBrush" Value="#33EF4444" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Content="{Binding MonitorGlyph}" ToolTip="本地监听音效和 BGM（只走耳机，不包含麦克风）" Command="{Binding ToggleMonitorCommand}" Margin="6,0,0,0">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MonitorEnabled}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource BlueBrightBrush}" />
+                                            <Setter Property="Background" Value="{StaticResource BlueWashBrush}" />
+                                            <Setter Property="BorderBrush" Value="#333B82F6" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Style="{StaticResource IconButtonStyle}" Content="&#xE713;" ToolTip="设置" Command="{Binding OpenSettingsCommand}" Margin="6,0,0,0" />
+                        <Button Style="{StaticResource IconButtonStyle}" Content="&#xE8A7;" ToolTip="显示 / 隐藏迷你条" Command="{Binding ToggleMiniBarCommand}" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- 内容 -->
+                <Grid Grid.Row="2">
+
+                    <!-- ============ 音效板 ============ -->
+                    <Grid Visibility="{Binding IsSoundsView, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,14">
+                            <StackPanel Orientation="Horizontal">
+                                <Grid Width="248">
+                                    <TextBox x:Name="SearchBox" Style="{StaticResource TextBoxStyle}" Padding="32,9,10,9" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                    <TextBlock Text="搜索音效…" Foreground="{StaticResource TextMutedBrush}" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" FontSize="11.5">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                                <Button Content="+  导入音效" Style="{StaticResource PrimaryButtonStyle}" Margin="10,0,0,0" Command="{Binding AddSoundsCommand}" />
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Command="{Binding ImportPackCommand}" ToolTip="导入 / 导出 .mbpack 音效包">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE7C3;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="音效包" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButtonStyle}" Margin="4,0,0,0" Command="{Binding PreviewSelectedCommand}" ToolTip="只在本机播放，不会进入麦克风">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="试听" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="拖入音频文件即可添加" Style="{StaticResource MutedTextStyle}" />
+                                <Button Content="导出音效包" Style="{StaticResource GhostButtonStyle}" Margin="8,0,0,0" Command="{Binding ExportPackCommand}" />
+                                <Button Content="停止全部" Style="{StaticResource GhostButtonStyle}" Foreground="{StaticResource RedBrightBrush}" Command="{Binding StopAllCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="1">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding FilteredSounds}" ItemTemplate="{StaticResource SoundCardTemplate}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoSounds, Converter={StaticResource BoolToVisibility}}">
+                                <Border Width="72" Height="72" CornerRadius="20" Background="{StaticResource BlueWashBrush}" BorderBrush="#333B82F6" BorderThickness="1" HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{StaticResource BlueBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="音效板还是空的" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                                <TextBlock Text="拖入 MP3 / WAV / OGG / FLAC / M4A，或点击下方按钮" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                                    <Button Content="+  导入第一个音效" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AddSoundsCommand}" />
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Command="{Binding ImportStarterPackCommand}" ToolTip="加载 6 个自制示例音效，方便先体验">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                            <TextBlock Text="导入示例音效" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- ============ BGM ============ -->
+                    <Grid Visibility="{Binding IsBgmView, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="358" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{StaticResource CardGradientBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,0,16,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Height="220" CornerRadius="13" ClipToBounds="True">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.2,0.1" GradientOrigin="0.2,0.1" RadiusX="0.9" RadiusY="0.9">
+                                            <GradientStop Color="#244FA8" Offset="0" />
+                                            <GradientStop Color="#13213C" Offset="0.55" />
+                                            <GradientStop Color="#0A0D12" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Border Width="18" Height="70" CornerRadius="9" Background="{StaticResource BlueBrush}" Margin="0,0,10,0" />
+                                            <Border Width="18" Height="118" CornerRadius="9" Background="{StaticResource TextPrimaryBrush}" Margin="0,0,10,0" />
+                                            <Border Width="18" Height="86" CornerRadius="9" Background="{StaticResource GreenBrush}" Margin="0,0,10,0" />
+                                            <Border Width="18" Height="52" CornerRadius="9" Background="{StaticResource RedBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="#99FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,14" />
+                                    </Grid>
+                                </Border>
+
+                                <StackPanel Grid.Row="1" Margin="0,18,0,0">
+                                    <TextBlock Text="正在播放" Style="{StaticResource MutedTextStyle}" FontSize="9.5" />
+                                    <TextBlock Text="{Binding BgmTitle}" FontSize="19" FontWeight="Bold" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Margin="0,18,0,0">
+                                    <Slider x:Name="BgmSeekSlider" Style="{StaticResource SliderStyle}" Minimum="0" Maximum="{Binding BgmDurationSeconds}" Value="{Binding BgmPositionSeconds, Mode=OneWay}"
+                                            PreviewMouseLeftButtonDown="BgmSeek_PreviewMouseDown" PreviewMouseLeftButtonUp="BgmSeek_PreviewMouseUp" ValueChanged="BgmSeek_ValueChanged" IsMoveToPointEnabled="True" />
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding BgmPositionText}" Style="{StaticResource MutedTextStyle}" FontSize="9.5" />
+                                        <TextBlock Text="{Binding BgmDurationText}" Style="{StaticResource MutedTextStyle}" FontSize="9.5" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                                    <Button Content="&#xE8B1;" ToolTip="随机播放" Command="{Binding ToggleShuffleCommand}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Shuffle}" Value="True"><Setter Property="Foreground" Value="{StaticResource BlueBrightBrush}" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Style="{StaticResource TransportButtonStyle}" Content="&#xE892;" ToolTip="上一首" Command="{Binding PrevBgmCommand}" />
+                                    <Button Style="{StaticResource PrimaryTransportStyle}" Content="{Binding BgmPlayGlyph}" ToolTip="播放 / 暂停" Command="{Binding ToggleBgmCommand}" Margin="6,0" />
+                                    <Button Style="{StaticResource TransportButtonStyle}" Content="&#xE893;" ToolTip="下一首" Command="{Binding NextBgmCommand}" />
+                                    <Button Content="&#xE8EE;" ToolTip="{Binding RepeatText}" Command="{Binding CycleRepeatCommand}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RepeatActive}" Value="True"><Setter Property="Foreground" Value="{StaticResource BlueBrightBrush}" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="5" Margin="0,18,0,0">
+                                    <Grid>
+                                        <TextBlock Text="BGM 音量" Style="{StaticResource MutedTextStyle}" />
+                                        <TextBlock Text="{Binding BgmVolume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1" Value="{Binding BgmVolume, Mode=TwoWay}" Margin="0,6,0,0" />
+                                    <CheckBox Content="说话时自动压低 BGM" Style="{StaticResource CheckBoxStyle}" IsChecked="{Binding DuckingEnabled, Mode=TwoWay}" Margin="0,10,0,0" />
+                                    <Button Content="试听 BGM（只在本机）" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" Padding="10,6" Margin="0,10,0,0" Command="{Binding PreviewBgmCommand}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Column="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="播放列表" Style="{StaticResource HeadingTextStyle}" />
+                                    <TextBlock Text="支持 MP3 / WAV / OGG / FLAC / M4A，双击播放" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="+  添加音乐" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AddBgmCommand}" />
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Command="{Binding AddBgmFolderCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                            <TextBlock Text="导入文件夹" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                            <Border Grid.Row="1" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="8">
+                                <Grid>
+                                    <ListBox x:Name="BgmList" ItemsSource="{Binding BgmTracks}" ItemTemplate="{StaticResource BgmTrackTemplate}"
+                                             Background="Transparent" BorderThickness="0" MouseDoubleClick="BgmList_MouseDoubleClick"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="8,5" />
+                                                <Setter Property="Margin" Value="0,1" />
+                                                <Setter Property="Cursor" Value="Hand" />
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
+                                                            <Border x:Name="Bg" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="{StaticResource WhiteWashBrush}" /></Trigger>
+                                                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bg" Property="Background" Value="{StaticResource BlueWashBrush}" /></Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                    </ListBox>
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoBgm, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="32" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="还没有添加 BGM" Style="{StaticResource SecondaryTextStyle}" Margin="0,10,0,0" HorizontalAlignment="Center" />
+                                        <Button Content="+  添加音乐" Style="{StaticResource SecondaryButtonStyle}" Margin="0,12,0,0" HorizontalAlignment="Center" Command="{Binding AddBgmCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                    <!-- ============ 系统声音 ============ -->
+                    <Grid Visibility="{Binding IsSystemView, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="340" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{StaticResource CardGradientBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="24" Margin="0,0,16,0">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="42" Height="42" CornerRadius="12" Background="{StaticResource GreenWashBrush}" BorderBrush="#3322C55E" BorderThickness="1">
+                                        <TextBlock Text="&#xE720;" FontFamily="{StaticResource IconFont}" FontSize="18" Foreground="{StaticResource GreenBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="采集指定程序的声音" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock Text="只把 Chrome、播放器、微信等程序的声音送进麦克风，不包含游戏声音" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,20,0,20" />
+
+                                <TextBlock Text="正在播放声音的程序" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding AudioProcesses}" SelectedItem="{Binding SelectedProcess, Mode=TwoWay}" DisplayMemberPath="DisplayName" />
+                                    <Button Grid.Column="1" Content="&#xE72C;" FontFamily="{StaticResource IconFont}" Style="{StaticResource IconButtonStyle}" Margin="8,0,0,0" ToolTip="刷新程序列表" Command="{Binding RefreshProcessesCommand}" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                    <Button Content="开始采集这个程序" Style="{StaticResource SuccessButtonStyle}" Command="{Binding StartSystemCaptureCommand}" />
+                                    <Button Content="停止系统声音" Style="{StaticResource DangerButtonStyle}" Margin="8,0,0,0" Command="{Binding StopSystemCaptureCommand}" />
+                                </StackPanel>
+
+                                <Border Background="{StaticResource GreenWashBrush}" BorderBrush="#3322C55E" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,18,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource WhiteWashBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSystemCapturing}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource GreenWashBrush}" />
+                                                    <Setter Property="BorderBrush" Value="#3322C55E" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{StaticResource TextMutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSystemCapturing}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource GreenBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding SystemCaptureStatus}" Margin="8,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSystemCapturing}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource GreenBrightBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,24,0,20" />
+
+                                <TextBlock Text="或者：采集整个输出设备" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                <TextBlock Text="会把这个设备上的一切声音都送进麦克风，包括游戏声音和队友语音，可能造成回音。只在明确知道自己在做什么时使用。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,6,0,10" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding SystemDevices}" SelectedItem="{Binding SelectedSystemDevice, Mode=TwoWay}" DisplayMemberPath="Name" />
+                                    <Button Grid.Column="1" Content="开始整设备采集" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Command="{Binding StartSystemDeviceCaptureCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Column="1">
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="系统声音音量" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1" Value="{Binding SystemVolume, Mode=TwoWay}" Margin="0,10,0,0" />
+                                    <TextBlock Text="{Binding SystemVolume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,14,0,14" />
+                                    <TextBlock Text="全局快捷键" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Ctrl + Alt + U  开 / 关系统声音" Style="{StaticResource MutedTextStyle}" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource BlueWashBrush}" BorderBrush="#333B82F6" BorderThickness="1" CornerRadius="14" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="{StaticResource BlueBrightBrush}" />
+                                    <TextBlock Text="为什么推荐按程序采集？" FontSize="13" FontWeight="SemiBold" Margin="0,10,0,6" />
+                                    <TextBlock Text="按程序采集只读取选中程序的音频，不会把游戏声和队友语音回传给队友。建议把 Chrome / 网易云 / 微信等程序选进来。"
+                                               Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" LineHeight="18" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ================= 底部 BGM 控制条 ================= -->
+        <Border Grid.Row="2" Background="{StaticResource TitleBarGradientBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="20,7,20,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="280" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="46" Height="46" CornerRadius="10" ClipToBounds="True">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1D4ED8" Offset="0" />
+                                <GradientStop Color="#101318" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="17" Foreground="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center" Width="210">
+                        <TextBlock Text="{Binding BgmTitle}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="MicBoard BGM" Style="{StaticResource MutedTextStyle}" FontSize="10" Margin="0,3,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Grid Grid.Column="1" Margin="18,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                        <Button Width="30" Height="30" Content="&#xE8B1;" ToolTip="随机" Command="{Binding ToggleShuffleCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
+                                    <Style.Triggers><DataTrigger Binding="{Binding Shuffle}" Value="True"><Setter Property="Foreground" Value="{StaticResource BlueBrightBrush}" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Content="&#xE892;" ToolTip="上一首" Command="{Binding PrevBgmCommand}" />
+                        <Button Style="{StaticResource TransportButtonStyle}" Width="34" Height="34" Content="{Binding BgmPlayGlyph}" ToolTip="播放 / 暂停" Command="{Binding ToggleBgmCommand}" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Content="&#xE893;" ToolTip="下一首" Command="{Binding NextBgmCommand}" />
+                        <Button Width="30" Height="30" Content="&#xE8EE;" ToolTip="{Binding RepeatText}" Command="{Binding CycleRepeatCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
+                                    <Style.Triggers><DataTrigger Binding="{Binding RepeatActive}" Value="True"><Setter Property="Foreground" Value="{StaticResource BlueBrightBrush}" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding BgmPositionText}" Style="{StaticResource MutedTextStyle}" FontSize="9.5" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <Slider x:Name="BgmBarSlider" Grid.Column="1" Style="{StaticResource SliderStyle}" Minimum="0" Maximum="{Binding BgmDurationSeconds}" Value="{Binding BgmPositionSeconds, Mode=OneWay}"
+                                PreviewMouseLeftButtonDown="BgmSeek_PreviewMouseDown" PreviewMouseLeftButtonUp="BgmSeek_PreviewMouseUp" ValueChanged="BgmSeek_ValueChanged" IsMoveToPointEnabled="True" />
+                        <TextBlock Grid.Column="2" Text="{Binding BgmDurationText}" Style="{StaticResource MutedTextStyle}" FontSize="9.5" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Content="&#xE767;" ToolTip="BGM 音量" IsHitTestVisible="False" />
+                    <Slider Style="{StaticResource SliderStyle}" Width="78" Minimum="0" Maximum="1" Value="{Binding BgmVolume, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,2,0" />
+                    <Button Content="&#xE720;" ToolTip="麦克风静音 / 开麦" Command="{Binding ToggleMicCommand}" Margin="8,0,0,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                <Setter Property="Foreground" Value="{StaticResource GreenBrightBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMicMuted}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource RedBrightBrush}" />
+                                        <Setter Property="Background" Value="{StaticResource RedWashBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Style="{StaticResource IconButtonStyle}" Content="&#xE71A;" ToolTip="停止全部音效" Command="{Binding StopAllCommand}" Margin="4,0,0,0" Foreground="{StaticResource RedBrightBrush}" />
+                    <Button Style="{StaticResource IconButtonStyle}" Content="&#xE713;" ToolTip="设置" Command="{Binding OpenSettingsCommand}" Margin="4,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Toast -->
+        <Border x:Name="ToastBorder" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,24"
+                Background="{StaticResource BgElevatedBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="10"
+                Padding="14,10" Opacity="0" Visibility="Collapsed" MaxWidth="420">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="ToastTransform" />
+            </Border.RenderTransform>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="3" Height="16" CornerRadius="2" Background="{StaticResource BlueBrush}" Margin="0,0,10,0" />
+                <TextBlock x:Name="ToastText" Text="" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

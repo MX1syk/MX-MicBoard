@@ -1,0 +1,71 @@
+<Window x:Class="MicBoard.Views.ColorPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="卡片颜色"
+        Width="500" Height="660"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource AppFont}">
+    <Border Margin="18" Background="{StaticResource BgRootBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="16">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="30" ShadowDepth="8" Direction="270" Opacity="0.45" Color="Black" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="62" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="72" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{StaticResource TitleBarGradientBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" CornerRadius="16,16,0,0"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Margin="22,0,12,0">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="卡片颜色" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="颜色会同步应用到卡片边框、播放按钮和音量条" Style="{StaticResource MutedTextStyle}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Button Style="{StaticResource CloseWindowButtonStyle}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Cancel_Click" />
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                <StackPanel Margin="24,20,24,16">
+                    <Border x:Name="PreviewBorder" Height="92" CornerRadius="13" Background="{StaticResource BlueBrush}" BorderBrush="#33FFFFFF" BorderThickness="1">
+                        <Grid Margin="16,0">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="当前颜色" FontSize="10" Foreground="#CCFFFFFF" />
+                                <TextBlock x:Name="PreviewHexText" Text="#3B82F6" FontFamily="{StaticResource DisplayFont}" FontSize="25" FontWeight="Bold" Foreground="White" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="&#xE790;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="#88FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="预设颜色" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" Margin="2,20,0,0" />
+                    <UniformGrid x:Name="SwatchGrid" Columns="6" Margin="0,8,0,0" />
+
+                    <TextBlock Text="自定义颜色" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" Margin="2,18,0,0" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="HexBox" Style="{StaticResource TextBoxStyle}" Text="#3B82F6" Padding="12,9" TextChanged="HexBox_TextChanged" />
+                        <Button Grid.Column="1" Content="预览" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" MinWidth="64" Click="Preview_Click" />
+                    </Grid>
+                    <TextBlock Text="支持 #RRGGBB 或 #RGB，例如 #22C55E。背景是黑色，建议选中等亮度颜色。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="2,7,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,0">
+                <Grid>
+                    <TextBlock x:Name="StatusText" Text="" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="取消" Style="{StaticResource SecondaryButtonStyle}" MinWidth="84" Margin="0,0,8,0" Click="Cancel_Click" />
+                        <Button Content="应用颜色" Style="{StaticResource PrimaryButtonStyle}" MinWidth="112" Click="Apply_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

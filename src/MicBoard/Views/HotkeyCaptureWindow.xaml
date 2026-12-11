@@ -1,0 +1,46 @@
+<Window x:Class="MicBoard.Views.HotkeyCaptureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="绑定快捷键"
+        Width="470" Height="280"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        FontFamily="{StaticResource AppFont}"
+        FocusManager.FocusedElement="{Binding RelativeSource={RelativeSource Self}}">
+    <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="16">
+        <Grid Margin="26">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="绑定快捷键" Style="{StaticResource HeadingTextStyle}" FontSize="18" />
+                    <TextBlock Text="按下想使用的组合键，建议至少带一个 Ctrl / Alt / Shift" Style="{StaticResource SecondaryTextStyle}" Margin="0,6,0,0" />
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource IconButtonStyle}" Content="&#xE8BB;" Click="Cancel_Click" />
+            </Grid>
+
+            <Border Grid.Row="1" Background="#0B0D11" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Margin="0,20,0,18">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="GestureText" Text="等待按键…" Foreground="{StaticResource BlueBrightBrush}" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="HintText" Text="支持 F1-F24、数字、字母、方向键和小键盘" Style="{StaticResource MutedTextStyle}" Margin="0,10,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Button Content="清除绑定" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" Click="Clear_Click" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="取消" Style="{StaticResource SecondaryButtonStyle}" MinWidth="80" Margin="0,0,10,0" Click="Cancel_Click" />
+                    <Button x:Name="SaveButton" Content="使用这个快捷键" Style="{StaticResource PrimaryButtonStyle}" MinWidth="130" IsEnabled="False" Click="Save_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

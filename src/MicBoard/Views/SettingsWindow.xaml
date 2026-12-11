@@ -1,0 +1,280 @@
+<Window x:Class="MicBoard.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MicBoard 设置"
+        Width="940" Height="720"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource AppFont}">
+    <Border Margin="18" Background="{StaticResource BgRootBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="16">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="30" ShadowDepth="8" Direction="270" Opacity="0.45" Color="Black" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{StaticResource TitleBarGradientBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" CornerRadius="16,16,0,0"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Margin="22,0,12,0">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="设置" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="设备、音量、快捷键和媒体库" Style="{StaticResource MutedTextStyle}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Button Style="{StaticResource CloseWindowButtonStyle}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Close_Click" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="184" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0" CornerRadius="0,0,0,16">
+                    <StackPanel Margin="10,14,10,0">
+                        <ListBox x:Name="NavList" Style="{StaticResource SidebarListBoxStyle}" ItemContainerStyle="{StaticResource SidebarListBoxItemStyle}"
+                                 SelectionChanged="NavList_SelectionChanged" SelectedIndex="0">
+                            <ListBoxItem>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE770;" FontFamily="{StaticResource IconFont}" FontSize="14" Width="24" VerticalAlignment="Center" />
+                                    <TextBlock Text="设备" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9E9;" FontFamily="{StaticResource IconFont}" FontSize="14" Width="24" VerticalAlignment="Center" />
+                                    <TextBlock Text="音量与混音" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE765;" FontFamily="{StaticResource IconFont}" FontSize="14" Width="24" VerticalAlignment="Center" />
+                                    <TextBlock Text="全局快捷键" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" FontSize="14" Width="24" VerticalAlignment="Center" />
+                                    <TextBlock Text="媒体库" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="14" Width="24" VerticalAlignment="Center" />
+                                    <TextBlock Text="关于" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                        </ListBox>
+                        <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="8,16,8,12" />
+                        <TextBlock Text="数据保存在" Style="{StaticResource MutedTextStyle}" Margin="10,0,0,4" />
+                        <TextBlock Text="{Binding DataFolder}" Style="{StaticResource MutedTextStyle}" FontSize="9" TextWrapping="Wrap" Margin="10,0,10,0" />
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                    <Grid Margin="28,24,28,28">
+                        <!-- 设备 -->
+                        <StackPanel x:Name="SectionDevices">
+                            <TextBlock Text="设备" Style="{StaticResource HeadingTextStyle}" FontSize="20" />
+                            <TextBlock Text="工具会把混音结果送到虚拟输出，游戏麦克风请选择 CABLE Output。" Style="{StaticResource SecondaryTextStyle}" Margin="0,5,0,18" />
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="麦克风输入" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                    <Grid Margin="0,7,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <ComboBox Grid.Column="0" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding MicDevices}" SelectedItem="{Binding SelectedMicDevice, Mode=TwoWay}" DisplayMemberPath="Name" />
+                                        <Button Grid.Column="1" Content="&#xE72C;" FontFamily="{StaticResource IconFont}" Style="{StaticResource IconButtonStyle}" Margin="8,0,0,0" ToolTip="刷新设备" Command="{Binding RefreshDevicesCommand}" />
+                                    </Grid>
+                                    <TextBlock Text="虚拟输出（播放设备）" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" Margin="0,16,0,0" />
+                                    <ComboBox Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding SelectedOutputDevice, Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,7,0,0" />
+                                    <TextBlock Text="必须是 CABLE Input，游戏里的输入设备选择 CABLE Output。" Style="{StaticResource MutedTextStyle}" Margin="0,6,0,0" />
+                                    <Border Background="{StaticResource RedWashBrush}" BorderBrush="#33EF4444" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,10,0,0"
+                                            Visibility="{Binding IsCableReady, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                                        <TextBlock Text="{Binding CableStatusText}" Foreground="{StaticResource RedBrightBrush}" FontSize="11" TextWrapping="Wrap" />
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                        <Button Content="打开 Windows 声音设置" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSoundSettingsCommand}" />
+                                        <Button Content="重新检测设备" Style="{StaticResource GhostButtonStyle}" Margin="8,0,0,0" Command="{Binding RefreshDevicesCommand}" />
+                                        <Button Content="安装 / 修复向导" Style="{StaticResource PrimaryButtonStyle}" Margin="8,0,0,0" Command="{Binding OpenSetupCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="输出延迟" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding OutputLatencyMs, StringFormat={}{0} ms}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="10" Maximum="120" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding OutputLatencyMs, Mode=TwoWay}" Margin="0,10,0,0" />
+                                    <TextBlock Text="数值越小越跟手，但太小时低配机器可能出现断音。默认 30ms 足够。" Style="{StaticResource MutedTextStyle}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="权限" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                    <TextBlock Text="如果游戏以管理员身份运行，普通权限下的全局快捷键可能收不到。可以切到管理员模式重启工具。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,7,0,10" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding AdminModeText}" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                                        <Button Content="以管理员身份重启" Style="{StaticResource SecondaryButtonStyle}" Margin="12,0,0,0" Click="RestartAdmin_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 音量 -->
+                        <StackPanel x:Name="SectionAudio" Visibility="Collapsed">
+                            <TextBlock Text="音量与混音" Style="{StaticResource HeadingTextStyle}" FontSize="20" />
+                            <TextBlock Text="所有音量都会实时生效。注意保留一点余量，避免人声和音效叠加时爆音。" Style="{StaticResource SecondaryTextStyle}" Margin="0,5,0,18" />
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="总音量" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding MasterVolume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1" Value="{Binding MasterVolume, Mode=TwoWay}" Margin="0,8,0,0" />
+                                    <Grid Margin="0,16,0,0">
+                                        <TextBlock Text="麦克风增益" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding MicGain, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="2" Value="{Binding MicGain, Mode=TwoWay}" Margin="0,8,0,0" />
+                                    <Grid Margin="0,16,0,0">
+                                        <TextBlock Text="音效音量" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding SoundVolume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1.2" Value="{Binding SoundVolume, Mode=TwoWay}" Margin="0,8,0,0" />
+                                    <Grid Margin="0,16,0,0">
+                                        <TextBlock Text="BGM 音量" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding BgmVolume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1" Value="{Binding BgmVolume, Mode=TwoWay}" Margin="0,8,0,0" />
+                                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,16,0,14" />
+                                    <CheckBox Content="本地监听音效和 BGM（只走耳机，不包含麦克风）" Style="{StaticResource CheckBoxStyle}" IsChecked="{Binding MonitorEnabled, Mode=TwoWay}" />
+                                    <Grid Margin="0,12,0,0">
+                                        <TextBlock Text="本地监听音量" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding MonitorVolume, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1.2" Value="{Binding MonitorVolume, Mode=TwoWay}" Margin="0,8,0,0" />
+                                    <TextBlock Text="开启后你能从耳机听到音效和 BGM；麦克风声音不会进入监听，避免回声。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <CheckBox Content="说话时自动压低 BGM（语音闪避）" Style="{StaticResource CheckBoxStyle}" IsChecked="{Binding DuckingEnabled, Mode=TwoWay}" />
+                                    <Grid Margin="0,14,0,0">
+                                        <TextBlock Text="闪避后 BGM 音量" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding DuckingLevel, Converter={StaticResource Percent}}" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="1" Value="{Binding DuckingLevel, Mode=TwoWay}" Margin="0,8,0,0" />
+                                    <TextBlock Text="检测到麦克风有声音时，把 BGM 压到设定比例，让队友更清楚地听到你说话。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 快捷键 -->
+                        <StackPanel x:Name="SectionHotkeys" Visibility="Collapsed">
+                            <TextBlock Text="全局快捷键" Style="{StaticResource HeadingTextStyle}" FontSize="20" />
+                            <TextBlock Text="这些快捷键在游戏窗口聚焦时也能触发。音效单独的快捷键请在音效卡片上右键绑定。" Style="{StaticResource SecondaryTextStyle}" Margin="0,5,0,18" />
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+                                <ItemsControl ItemsSource="{Binding GlobalHotkeys}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="4,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                <Border Grid.Column="1" Style="{StaticResource HotkeyBadgeStyle}" Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding Display}" FontSize="10" FontWeight="SemiBold" />
+                                                </Border>
+                                                <Button Grid.Column="2" Content="修改" Style="{StaticResource GhostButtonStyle}" Padding="9,5" Command="{Binding EditCommand}" />
+                                                <Button Grid.Column="3" Content="清除" Style="{StaticResource GhostButtonStyle}" Padding="9,5" Foreground="{StaticResource TextMutedBrush}" Command="{Binding ClearCommand}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Button Content="恢复默认快捷键" Style="{StaticResource SecondaryButtonStyle}" MinWidth="132" Command="{Binding ResetGlobalHotkeysCommand}" />
+                                <TextBlock Text="建议使用 Ctrl + Alt 组合，减少和游戏按键冲突。" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 媒体库 -->
+                        <StackPanel x:Name="SectionLibrary" Visibility="Collapsed">
+                            <TextBlock Text="媒体库" Style="{StaticResource HeadingTextStyle}" FontSize="20" />
+                            <TextBlock Text="音效和 BGM 的数据都保存在本机，不会上传到任何服务器。" Style="{StaticResource SecondaryTextStyle}" Margin="0,5,0,18" />
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SoundStats}" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding DataFolder}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,6,0,14" />
+                                    <WrapPanel>
+                                        <Button Content="打开数据目录" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenAppDataCommand}" />
+                                        <Button Content="打开日志" Style="{StaticResource GhostButtonStyle}" Margin="8,0,0,0" Click="OpenLogs_Click" />
+                                        <Button Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Command="{Binding ImportPackCommand}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE7C3;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                <TextBlock Text="导入音效包" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButtonStyle}" Margin="8,0,0,0" Command="{Binding ExportPackCommand}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                <TextBlock Text="导出全部音效" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="启动与托盘" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" Margin="0,0,0,12" />
+                                    <CheckBox Content="开机自动启动" Style="{StaticResource CheckBoxStyle}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" Margin="0,0,0,12" />
+                                    <CheckBox Content="关闭窗口时最小化到托盘" Style="{StaticResource CheckBoxStyle}" IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" Margin="0,0,0,12" />
+                                    <CheckBox Content="启动时显示安装向导" Style="{StaticResource CheckBoxStyle}" IsChecked="{Binding ShowWizardOnStart, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 关于 -->
+                        <StackPanel x:Name="SectionAbout" Visibility="Collapsed">
+                            <TextBlock Text="关于 MicBoard" Style="{StaticResource HeadingTextStyle}" FontSize="20" />
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="Assets/MicBoard.ico" Width="56" Height="56" />
+                                        <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="MicBoard 开黑音效盒" FontSize="18" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding AppVersion, StringFormat=版本 {0} · win-x64}" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock Text="把真实麦克风、音效和 BGM 混合后送进虚拟麦克风。适合开黑整活、语音直播和游戏内互动。"
+                                               Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Margin="0,18,0,0" LineHeight="20" />
+                                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,18,0,16" />
+                                    <TextBlock Text="音频引擎：NAudio 3（MIT） · 虚拟声卡：VB-CABLE by VB-Audio（Donationware）" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="仅供个人娱乐使用。请遵守游戏规则和当地法律，不要用于骚扰、冒充或未经允许的录音。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                    <TextBlock Text="声音版权归原作者所有；音效包由你自行导入，本工具不提供任何受版权保护的音频内容。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

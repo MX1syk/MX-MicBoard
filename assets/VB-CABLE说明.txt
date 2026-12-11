@@ -1,0 +1,35 @@
+VB-CABLE Virtual Audio Device
+=============================
+
+来源 / Origin
+-------------
+VB-CABLE 由 Vincent Burel / VB-Audio Software 开发。
+官方网站：https://vb-audio.com/Cable/
+下载页面：https://vb-audio.com/Cable/
+
+本工具随包附带的安装包为官方 VB-CABLE Driver Pack 46 原始文件，
+保留在 tools\VB-CABLE\ 目录下，方便离线安装。
+
+授权 / Donationware
+-------------------
+VB-CABLE 是 Donationware（捐赠软件），不是传统商业软件。
+你可以免费使用；如果它对你有所帮助，欢迎到官网捐赠或购买许可证。
+VB-Audio 允许将 VB-CABLE 原始安装包随其他软件一起分发，
+前提是终端用户能够识别 VB-CABLE 的来源并有机会支持作者。
+详见：https://vb-audio.com/Services/licensing.htm
+
+安装 / Install
+--------------
+1. 右键 VBCABLE_Setup_x64.exe
+2. 以管理员身份运行
+3. 点击 Install Driver
+4. 安装完成后重启电脑
+
+安装后如果 Windows 默认播放设备变成 CABLE Input，导致耳机没有声音：
+打开 MicBoard 安装向导第三步，点“恢复默认播放”，
+或在 Windows 声音设置里把默认播放设备改回耳机。
+
+游戏 / Discord 的麦克风输入应选择：
+    CABLE Output (VB-Audio Virtual Cable)
+
+MicBoard 与 VB-Audio 没有隶属关系，仅将 VB-CABLE 作为虚拟声卡驱动使用。

@@ -1,0 +1,278 @@
+<Window x:Class="MicBoard.Views.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MicBoard 安装向导"
+        Width="920" Height="770"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource AppFont}">
+    <Border Margin="18" Background="{StaticResource BgRootBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="18">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="34" ShadowDepth="10" Direction="270" Opacity="0.5" Color="Black" />
+        </Border.Effect>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="306" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧品牌与链路示意 -->
+            <Border Grid.Column="0" CornerRadius="18,0,0,18" ClipToBounds="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#10264D" Offset="0" />
+                        <GradientStop Color="#0B1220" Offset="0.55" />
+                        <GradientStop Color="#08090B" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Ellipse Width="250" Height="250" Fill="#223B82F6" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-100,-90,0,0" />
+                    <StackPanel Margin="28,32,28,24">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="Assets/MicBoard.ico" Width="40" Height="40" />
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="MicBoard" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="Bold" />
+                                <TextBlock Text="开黑音效盒 · 安装向导" Style="{StaticResource MutedTextStyle}" FontSize="10" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Text="让队友同时听见" FontSize="22" FontWeight="Bold" Margin="0,42,0,3" />
+                        <TextBlock Text="你的声音和音效" FontSize="22" FontWeight="Bold" Foreground="{StaticResource BlueBrightBrush}" />
+                        <TextBlock Text="真实麦克风、音效、BGM 在内置混音器中合并，再通过虚拟声卡送进游戏麦克风。"
+                                   Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" LineHeight="19" Margin="0,12,0,0" />
+
+                        <StackPanel Margin="0,28,0,0">
+                            <Border Background="#12FFFFFF" BorderBrush="#22FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="30" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="&#xE720;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource GreenBrightBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="真实麦克风" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="HyperX / 任意输入设备" Style="{StaticResource MutedTextStyle}" FontSize="9.5" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="＋" HorizontalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" Margin="0,4" />
+                            <Border Background="#12FFFFFF" BorderBrush="#22FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="30" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource BlueBrightBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="音效 + BGM" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="全局快捷键触发" Style="{StaticResource MutedTextStyle}" FontSize="9.5" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="↓" HorizontalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" Margin="0,4" />
+                            <Border Background="#1A3B82F6" BorderBrush="#553B82F6" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="30" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource BlueBrightBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="虚拟麦克风" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="游戏里选择 CABLE Output" Style="{StaticResource MutedTextStyle}" FontSize="9.5" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="需要一块虚拟声卡驱动。推荐免费的 VB-CABLE，一次安装，重启后长期有效。" Style="{StaticResource MutedTextStyle}"
+                                   TextWrapping="Wrap" Margin="0,26,0,0" LineHeight="16" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 右侧内容 -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="58" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="74" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="30,0,16,0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="安装向导" FontSize="17" FontWeight="Bold" />
+                        <TextBlock Text="3 步完成，之后可以随时在设置里重新打开" Style="{StaticResource MutedTextStyle}" FontSize="9.5" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Button Style="{StaticResource CloseWindowButtonStyle}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Close_Click" />
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                    <Grid Margin="30,6,30,10">
+                        <!-- step 0 -->
+                        <StackPanel x:Name="Step0">
+                            <TextBlock Text="先理解声音怎么走" Style="{StaticResource HeadingTextStyle}" FontSize="22" />
+                            <TextBlock Text="MicBoard 不修改游戏本身，它只是在系统里创建一条“虚拟麦克风”路线。" Style="{StaticResource SecondaryTextStyle}" Margin="0,7,0,20" TextWrapping="Wrap" />
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="48" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource GreenWashBrush}" VerticalAlignment="Top">
+                                            <TextBlock Text="1" FontSize="14" FontWeight="Bold" Foreground="{StaticResource GreenBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="工具读取你的真实麦克风" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="说话声会被实时采集，和音效一起混音，而不是替换你的声音。" Style="{StaticResource MutedTextStyle}" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,14,0,14" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="48" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource BlueWashBrush}" VerticalAlignment="Top">
+                                            <TextBlock Text="2" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BlueBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="混音结果送到虚拟输出" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="工具的输出设备选择 CABLE Input，声音会通过 VB-CABLE 驱动流到 CABLE Output。" Style="{StaticResource MutedTextStyle}" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,14,0,14" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="48" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource RedWashBrush}" VerticalAlignment="Top">
+                                            <TextBlock Text="3" FontSize="14" FontWeight="Bold" Foreground="{StaticResource RedBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="游戏把 CABLE Output 当成麦克风" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="游戏 / Discord 的输入设备选 CABLE Output，就能听到你说话、音效和 BGM。" Style="{StaticResource MutedTextStyle}" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource BlueWashBrush}" BorderBrush="#333B82F6" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,16,0,0">
+                                <TextBlock Text="⚠ 需要一块虚拟声卡驱动。推荐安装 VB-CABLE；如果你已经装了 VoiceMeeter，也可以手动选择 VoiceMeeter Input。" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Foreground="{StaticResource BlueBrightBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <!-- step 1 -->
+                        <StackPanel x:Name="Step1" Visibility="Collapsed">
+                            <TextBlock Text="检测虚拟声卡" Style="{StaticResource HeadingTextStyle}" FontSize="22" />
+                            <TextBlock Text="工具会自动检测 VB-CABLE 的输入和输出设备。安装驱动后建议重启一次。" Style="{StaticResource SecondaryTextStyle}" Margin="0,7,0,18" TextWrapping="Wrap" />
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse x:Name="CableDot" Width="8" Height="8" Fill="{StaticResource RedBrush}" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="CableStatusText" Text="正在检测…" FontSize="13" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Content="重新检测" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Right" Click="RefreshCable_Click" />
+                                    </Grid>
+                                    <TextBlock x:Name="CableDetailText" Text="" Style="{StaticResource MutedTextStyle}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                        <Button x:Name="InstallButton" Style="{StaticResource PrimaryButtonStyle}" Click="InstallCable_Click">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                <TextBlock Text="安装 VB-CABLE" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Content="打开官方下载页" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="OpenDownload_Click" />
+                                        <Button x:Name="TestButton" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="TestCable_Click">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                <TextBlock Text="测试声音回环" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TestResultText" Text="" Style="{StaticResource MutedTextStyle}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="选择设备" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" Margin="0,20,0,8" />
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="虚拟输出（必须是 CABLE Input）" Style="{StaticResource MutedTextStyle}" />
+                                    <ComboBox Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding SelectedOutputDevice, Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,6,0,14" />
+                                    <TextBlock Text="真实麦克风" Style="{StaticResource MutedTextStyle}" />
+                                    <ComboBox Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding MicDevices}" SelectedItem="{Binding SelectedMicDevice, Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="测试原理" Style="{StaticResource SecondaryTextStyle}" FontWeight="SemiBold" />
+                                    <TextBlock Text="点击“测试声音回环”后，工具会播放一段很短的低音量测试音，并从 CABLE Output 回录。如果成功，说明“输出 → 虚拟线 → 输入”整条链路是通的。测试音可能会被正在开麦的游戏传出去，建议先关掉游戏语音再测。"
+                                               Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" LineHeight="18" Margin="0,7,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- step 2 -->
+                        <StackPanel x:Name="Step2" Visibility="Collapsed">
+                            <TextBlock Text="把游戏麦克风设为 CABLE Output" Style="{StaticResource HeadingTextStyle}" FontSize="22" />
+                            <TextBlock Text="这是最常见的“为什么队友听不到”的原因：工具装好了，但游戏还在用真实麦克风。" Style="{StaticResource SecondaryTextStyle}" Margin="0,7,0,18" TextWrapping="Wrap" />
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource BlueWashBrush}"><TextBlock Text="1" FontWeight="Bold" Foreground="{StaticResource BlueBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                        <StackPanel Grid.Column="1"><TextBlock Text="打开 Windows 声音设置" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="右键任务栏音量图标 → 声音设置 → 更多声音设置。" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0" /></StackPanel>
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,14,0,14" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource BlueWashBrush}"><TextBlock Text="2" FontWeight="Bold" Foreground="{StaticResource BlueBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                        <StackPanel Grid.Column="1"><TextBlock Text="在“录制”里启用 CABLE Output" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="如果列表里没有，右键空白处 → 显示禁用的设备。然后把它设为默认通信设备。" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0" TextWrapping="Wrap" /></StackPanel>
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,14,0,14" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource GreenWashBrush}"><TextBlock Text="3" FontWeight="Bold" Foreground="{StaticResource GreenBrightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                        <StackPanel Grid.Column="1"><TextBlock Text="在游戏 / Discord 里选择 CABLE Output" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Discord 里建议关闭回声消除和噪声抑制，否则 BGM 可能被当成噪音过滤掉。" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0" TextWrapping="Wrap" /></StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource GreenWashBrush}" BorderBrush="#3322C55E" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="小提示" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource GreenBrightBrush}" />
+                                    <TextBlock Text="戴耳机使用，避免外放形成回音。测试时可以先放一个短音效，确认队友能听到，再开始游戏。" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,14,0,0">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="把 CABLE Output 设为默认麦克风" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="会同时修改 Windows 的默认录音设备和默认通信设备。" Style="{StaticResource MutedTextStyle}" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Content="设为默认麦克风" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="SetDefaultMic_Click" />
+                                </Grid>
+                            </Border>
+
+                            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,10,0,0">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="安装后耳机突然没声音？" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="VB-CABLE 安装后可能把默认播放设备改成 CABLE Input。点右侧可把默认播放设备恢复成耳机。" Style="{StaticResource MutedTextStyle}" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Content="恢复默认播放" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="RestorePlayback_Click" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+
+                <Border Grid.Row="2" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="30,0">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="Dot0" Width="7" Height="7" Fill="{StaticResource BlueBrush}" Margin="0,0,6,0" />
+                            <Ellipse x:Name="Dot1" Width="7" Height="7" Fill="{StaticResource BorderStrongBrush}" Margin="0,0,6,0" />
+                            <Ellipse x:Name="Dot2" Width="7" Height="7" Fill="{StaticResource BorderStrongBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="BackButton" Content="上一步" Style="{StaticResource GhostButtonStyle}" MinWidth="82" Margin="0,0,8,0" Click="Back_Click" Visibility="Collapsed" />
+                            <Button x:Name="NextButton" Content="下一步" Style="{StaticResource PrimaryButtonStyle}" MinWidth="112" Click="Next_Click" />
+                            <Button x:Name="FinishButton" Content="完成，开始使用" Style="{StaticResource SuccessButtonStyle}" MinWidth="138" Click="Finish_Click" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
