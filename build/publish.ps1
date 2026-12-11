@@ -103,10 +103,10 @@ MicBoard $Version · 个人整合包
 首次使用请按《快速上手.md》操作。
 "@ | Set-Content (Join-Path $personalStage "个人整合包说明.txt") -Encoding UTF8
 
-Write-Host "== 组装好友分享版 ==" -ForegroundColor Cyan
+Write-Host "== 组装解压直接使用版 ==" -ForegroundColor Cyan
 Copy-PackageCommon -Stage $friendStage
 @"
-MicBoard $Version · 好友分享版
+MicBoard $Version · 解压直接使用版
 ================================
 
 这是一个可以直接发给朋友的完整运行包：
@@ -117,7 +117,7 @@ MicBoard $Version · 好友分享版
 
 VB-CABLE 是 VB-Audio 的 Donationware，来源与捐赠说明见 tools\VB-CABLE\VB-CABLE说明.txt。
 祝开黑愉快。
-"@ | Set-Content (Join-Path $friendStage "朋友版说明.txt") -Encoding UTF8
+"@ | Set-Content (Join-Path $friendStage "解压直接使用版说明.txt") -Encoding UTF8
 
 Write-Host "== 组装源码包 ==" -ForegroundColor Cyan
 robocopy (Join-Path $root "src\MicBoard") (Join-Path $sourceStage "src\MicBoard") /E /XD bin obj .vs /NFL /NDL /NJH /NJS /NP | Out-Null
@@ -136,7 +136,7 @@ Copy-Item (Join-Path $root "assets\Starter.mbpack") (Join-Path $sourceStage "ass
 Copy-Item (Join-Path $root "assets\vbcable") (Join-Path $sourceStage "assets") -Recurse -Force
 
 $personalZip = Join-Path $dist "MicBoard-v$Version-win-x64-个人整合包.zip"
-$friendZip = Join-Path $dist "MicBoard-v$Version-win-x64-好友分享版.zip"
+$friendZip = Join-Path $dist "MicBoard-v$Version-win-x64-解压直接使用版.zip"
 $sourceZip = Join-Path $dist "MicBoard-v$Version-source.zip"
 foreach ($zip in @($personalZip, $friendZip, $sourceZip)) {
     if (Test-Path $zip) { Remove-Item $zip -Force }
