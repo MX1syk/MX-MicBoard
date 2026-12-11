@@ -61,6 +61,7 @@ function Copy-PackageCommon {
     Copy-Item (Join-Path $appDir "*") $Stage -Recurse -Force
     Copy-Item (Join-Path $root "README.md") $Stage -Force
     if (Test-Path (Join-Path $root "LICENSE")) { Copy-Item (Join-Path $root "LICENSE") $Stage -Force }
+    if (Test-Path (Join-Path $root "THIRD_PARTY_NOTICES.md")) { Copy-Item (Join-Path $root "THIRD_PARTY_NOTICES.md") $Stage -Force }
     Copy-Item (Join-Path $root "assets\快速上手.md") $Stage -Force
     Copy-Item (Join-Path $root "assets\VB-CABLE说明.txt") $Stage -Force
 
@@ -123,6 +124,7 @@ robocopy (Join-Path $root "src\MicBoard") (Join-Path $sourceStage "src\MicBoard"
 Copy-Item (Join-Path $root "MicBoard.slnx") $sourceStage -Force
 Copy-Item (Join-Path $root "README.md") $sourceStage -Force
 Copy-Item (Join-Path $root "LICENSE") $sourceStage -Force
+Copy-Item (Join-Path $root "THIRD_PARTY_NOTICES.md") $sourceStage -Force
 New-Item -ItemType Directory -Path (Join-Path $sourceStage "build") -Force | Out-Null
 Copy-Item (Join-Path $root "build\publish.ps1") (Join-Path $sourceStage "build") -Force
 Copy-Item (Join-Path $root "build\make_icon.py") (Join-Path $sourceStage "build") -Force
