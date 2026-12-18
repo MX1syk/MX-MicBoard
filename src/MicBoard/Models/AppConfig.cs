@@ -44,6 +44,7 @@ public sealed class AppConfig
         ["bgm.prev"] = "Ctrl+Alt+Left",
         ["mic.mute"] = "Ctrl+Alt+M",
         ["sounds.stop"] = "Ctrl+Alt+S",
+        ["sounds.pause"] = "Ctrl+Alt+Z",
         ["system.toggle"] = "Ctrl+Alt+U",
         ["mini.toggle"] = "Ctrl+Alt+B",
         ["window.show"] = "Ctrl+Alt+O"

@@ -23,6 +23,12 @@ public sealed class ConfigService
         {
             var json = File.ReadAllText(AppPaths.ConfigFile, Encoding.UTF8);
             var config = JsonSerializer.Deserialize<AppConfig>(json, Options) ?? new AppConfig();
+            config.GlobalHotkeys ??= new Dictionary<string, string>();
+            // 旧配置迁移：新增“暂停 / 继续音效”全局热键
+            if (!config.GlobalHotkeys.TryGetValue("sounds.pause", out var pauseKey) || string.IsNullOrWhiteSpace(pauseKey))
+                config.GlobalHotkeys["sounds.pause"] = "Ctrl+Alt+Z";
+            else if (string.Equals(pauseKey, "Ctrl+Alt+Space", StringComparison.OrdinalIgnoreCase))
+                config.GlobalHotkeys["sounds.pause"] = "Ctrl+Alt+Z"; // 旧默认值会被输入法占用
             return config;
         }
         catch (Exception ex)

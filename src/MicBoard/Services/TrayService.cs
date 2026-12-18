@@ -15,6 +15,7 @@ public sealed class TrayService : IDisposable
     public event Action? SettingsRequested;
     public event Action? ToggleMicRequested;
     public event Action? StopAllRequested;
+    public event Action? TogglePauseRequested;
     public event Action? ToggleBgmRequested;
     public event Action? ToggleMiniRequested;
     public event Action? ExitRequested;
@@ -55,9 +56,13 @@ public sealed class TrayService : IDisposable
         _micItem.Click += (_, _) => Dispatch(ToggleMicRequested);
         menu.Items.Add(_micItem);
 
-        var stop = Item(menu, "停止全部音效");
+        var stop = Item(menu, "取消全部音效");
         stop.Click += (_, _) => Dispatch(StopAllRequested);
         menu.Items.Add(stop);
+
+        var pause = Item(menu, "暂停 / 继续音效");
+        pause.Click += (_, _) => Dispatch(TogglePauseRequested);
+        menu.Items.Add(pause);
 
         _bgmItem = Item(menu, "BGM：播放/暂停");
         _bgmItem.Click += (_, _) => Dispatch(ToggleBgmRequested);

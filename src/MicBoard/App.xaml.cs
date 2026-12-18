@@ -65,6 +65,7 @@ public partial class App : System.Windows.Application
         _tray.SettingsRequested += () => MainWindow?.OpenSettings();
         _tray.ToggleMicRequested += () => _viewModel?.ToggleMic();
         _tray.StopAllRequested += () => _viewModel?.StopAllSounds();
+        _tray.TogglePauseRequested += () => _viewModel?.TogglePauseSounds();
         _tray.ToggleBgmRequested += () => _viewModel?.ToggleBgm();
         _tray.ToggleMiniRequested += () => MainWindow?.ToggleMiniBar();
         _tray.ExitRequested += ShutdownApp;

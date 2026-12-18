@@ -112,6 +112,39 @@ public sealed class SoundPlaybackService : IDisposable
         }
     }
 
+    public bool AnyPaused
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _active.Values.Any(list => list.Any(v => !v.Finished && v.IsPaused));
+            }
+        }
+    }
+
+    public void PauseAll()
+    {
+        lock (_gate)
+        {
+            foreach (var voice in _active.Values.SelectMany(list => list))
+            {
+                if (!voice.Finished) voice.Pause();
+            }
+        }
+    }
+
+    public void ResumeAll()
+    {
+        lock (_gate)
+        {
+            foreach (var voice in _active.Values.SelectMany(list => list))
+            {
+                if (!voice.Finished) voice.Resume();
+            }
+        }
+    }
+
     public int ActiveCount
     {
         get { lock (_gate) return _active.Values.Sum(v => v.Count(x => !x.Finished)); }

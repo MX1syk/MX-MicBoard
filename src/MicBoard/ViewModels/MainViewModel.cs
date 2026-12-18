@@ -98,6 +98,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         PlaySoundCommand = new RelayCommand<SoundItemViewModel>(s => { if (s is not null) PlaySound(s); });
         StopAllCommand = new RelayCommand(StopAllSounds);
+        TogglePauseSoundsCommand = new RelayCommand(TogglePauseSounds);
         AddSoundsCommand = new RelayCommand(() => AddSoundsRequested?.Invoke());
         AddBgmCommand = new RelayCommand(() => AddBgmRequested?.Invoke());
         AddBgmFolderCommand = new RelayCommand(() => AddBgmFolderRequested?.Invoke());
@@ -176,6 +177,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public ICommand PlaySoundCommand { get; }
     public ICommand StopAllCommand { get; }
+    public ICommand TogglePauseSoundsCommand { get; }
     public ICommand AddSoundsCommand { get; }
     public ICommand AddBgmCommand { get; }
     public ICommand AddBgmFolderCommand { get; }
@@ -480,6 +482,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ["bgm.prev"] = "Ctrl+Alt+Left",
             ["mic.mute"] = "Ctrl+Alt+M",
             ["sounds.stop"] = "Ctrl+Alt+S",
+            ["sounds.pause"] = "Ctrl+Alt+Z",
             ["system.toggle"] = "Ctrl+Alt+U",
             ["mini.toggle"] = "Ctrl+Alt+B",
             ["window.show"] = "Ctrl+Alt+O"
@@ -626,7 +629,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ("bgm.next", "下一首 BGM"),
             ("bgm.prev", "上一首 BGM"),
             ("mic.mute", "麦克风静音 / 开麦"),
-            ("sounds.stop", "停止全部音效"),
+            ("sounds.pause", "暂停 / 继续音效"),
+            ("sounds.stop", "取消全部音效（立即停止）"),
             ("system.toggle", "系统声音开关"),
             ("mini.toggle", "显示 / 隐藏迷你条"),
             ("window.show", "显示主窗口")
@@ -668,6 +672,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             case "bgm.prev": PlayPreviousBgm(); break;
             case "mic.mute": ToggleMic(); break;
             case "sounds.stop": StopAllSounds(); break;
+            case "sounds.pause": TogglePauseSounds(); break;
             case "system.toggle": if (IsSystemCapturing) StopSystemCapture(); else _ = StartSystemCaptureAsync(); break;
             case "mini.toggle": MiniBarToggleRequested?.Invoke(); break;
             case "window.show": ShowMainRequested?.Invoke(); break;
@@ -740,7 +745,26 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         _engine.Sounds.StopAll();
         foreach (var sound in AllSounds) sound.IsPlaying = false;
-        ShowToast("已停止全部音效");
+        ShowToast("已取消全部音效");
+    }
+
+    public void TogglePauseSounds()
+    {
+        var service = _engine.Sounds;
+        if (service.AnyPaused)
+        {
+            service.ResumeAll();
+            ShowToast("继续播放音效");
+        }
+        else if (service.ActiveCount > 0)
+        {
+            service.PauseAll();
+            ShowToast("已暂停正在播放的音效");
+        }
+        else
+        {
+            ShowToast("没有正在播放的音效");
+        }
     }
 
     public void ToggleMic()
